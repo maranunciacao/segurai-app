@@ -1,0 +1,36 @@
+workflows:
+  android-teste:
+    name: Android (APK de teste)
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - npm ci
+      - npx cap sync android
+      - cd android && chmod +x gradlew && ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
+
+  iphone-testflight:
+    name: iPhone (TestFlight)
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic   # nome da chave cadastrada no Codemagic
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: br.com.grupomova.segurai
+    scripts:
+      - npm ci
+      - npx cap sync ios
+      - cd ios/App && agvtool new-version -all $PROJECT_BUILD_NUMBER
+      - xcode-project use-profiles
+      - xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
