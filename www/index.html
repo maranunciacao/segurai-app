@@ -131,25 +131,27 @@ const progress=()=>{const sk=S.items.filter(i=>i.status==='skip');
 const friends=(sel,act)=>[['sincera','✦ Amiga sincerona: fala a real, com humor'],['calma','⏸ Amiga tranquilona: te ouve, sem pressa']].map(([k,t])=>`<button class="btn ${sel===k?'':'sec'}" aria-pressed="${sel===k}" data-act="${act}" data-arg="${k}">${t}</button>`).join('');
 const legal=(t,parts)=>`<h1>${t}</h1><p class="mut">Última atualização: 29/12/2026</p>${parts.map(([h,x])=>`<div class="c"><b>${h}</b><p>${x}</p></div>`).join('')}${btn('Voltar','go','',S.ready?'perfil':'oi')}`;
 const fill=t=>t.replace('{v}',brl(draft.value)).replace('{p}',brl(draft.value/12));
-const friendCard=()=>{const sin=S.tone==='sincera';
- return card('lilas',sin?'Amiga sincerona':'Amiga tranquilona',esc(fill(question())),`<p>${sin?fill(MOOD_LINE[draft.mood][phrase%MOOD_LINE[draft.mood].length]):'Relaxa, amiga. Sem pressa e sem julgamento.'}</p>`)};
+const TOP_MOODS=['Caiu o salário', 'Vi promoção', 'Mereço um mimo', 'Tédio', 'Vi no feed', 'Preciso mesmo'];
+const moodChips=()=>{const all=draft.more||(draft.mood&&!TOP_MOODS.includes(draft.mood));return chips(all?[...TOP_MOODS,...MOODS.filter(m=>!TOP_MOODS.includes(m))]:TOP_MOODS,'mood').replace(/<\/div>$/,(all?'':'<button class="chip" style="border-style:dashed" data-act="more">+ Ver mais</button>')+'</div>')};
+const friendCard=()=>{const sin=S.tone==='sincera',d=S.dream,p=draft.value/d.goal*100;
+ return card('lilas',sin?'Amiga sincerona':'Amiga tranquilona',esc(fill(question())),`<p>${sin?fill(MOOD_LINE[draft.mood][phrase%MOOD_LINE[draft.mood].length]):'Relaxa, amiga. Sem pressa e sem julgamento.'}</p><button data-act="swap" style="padding:10px 0;font-weight:700;text-decoration:underline">Me fala outra, amiga</button><p style="border-top:1px solid #45358c33;padding-top:12px;margin-top:4px">E aquele sonho, <b>${esc(d.name)}</b>? Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)};
 const V={
  inicio:()=>(S.user.name?`<h2 style="margin-top:0">Oi, ${esc(S.user.name)}!</h2>`:'')+card('verde','Antes do impulso','Antes de comprar, que tal respirar?','<p>Me conta o que tá no carrinho que eu te falo a real.</p>')+
   btn('+ Anotar o que quero comprar','start','cta')+'<p class="mut" style="text-align:center;margin-top:6px">Antes de pagar, me conta. Leva menos de um minuto.</p>'+
   `<div class="c"><span class="mut">Sobrou pro que importa</span><p class="big" style="color:var(--verde)">${brl(kept())}</p></div>
   <div class="two"><div class="c rosa"><p class="big">${S.items.filter(i=>i.status==='skip').length}</p>Compras que você deixou pra lá</div><div class="c lilas"><p class="big">${waiting().length}</p>Em pausa agora</div></div>`+dreamCard()+btn('Ver meu progresso','go','sec','sonhos')+
   '',
- registro:()=>`<p class="k">01 / 02 · A compra da vez</p><h1>O que tá no carrinho?</h1>
+ registro:()=>`<p class="k">01 / 02 · A compra da vez</p><h1 style="font-size:28px">O que tá no carrinho?</h1>
   <label for="nome">Item</label><input id="nome" value="${esc(draft.name||'')}" placeholder="Ex.: pedido de lanche" maxlength="60">
   <label for="valor">Valor em R$</label><input id="valor" inputmode="decimal" value="${esc(draft.raw||'')}" placeholder="48,00">
-  <h2>É de quê?</h2>${chips(CATS,'cat')}<h2>O que bateu?</h2>${chips(MOODS,'mood')}
-  <p class="err" role="alert">${msg}</p>${btn('Fala a real, amiga','reflect')}${btn('Voltar','go','sec','inicio')}`,
- refletir:()=>{const d=S.dream,p=draft.value/d.goal*100;return `<p class="k">02 / 02 · Sem pressa</p><h1>Precisa mesmo disso, amiga?</h1>
+  <h2 style="margin:14px 0 0">É de quê?</h2>${chips(CATS,'cat')}<h2 style="margin:14px 0 0">O que bateu?</h2>${moodChips()}
+  ${btn('Voltar','go','sec','inicio')}<div style="position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:2px 0 8px"><p class="err" role="alert" style="min-height:0">${msg}</p>${btn('Fala a real, amiga','reflect','cta')}</div>`,
+ refletir:()=>`<p class="k">02 / 02 · Sem pressa</p><h1>Precisa mesmo disso, amiga?</h1>
   <div class="c row"><b>${esc(draft.name)}</b><b>${brl(draft.value)}</b></div>`+
   friendCard()+
-  card('rosa','E aquele sonho?',esc(d.name),`<p>Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)+
-  btn('Me fala outra, amiga','swap','sec')+btn('Vou deixar pra lá','decide','','skip')+
-  `<h2>Ainda em dúvida? Deixa de molho</h2><div class="two">${btn('24 horas','decide','sec','1')}${btn('7 dias','decide','sec','7')}</div>`+btn('Vou comprar mesmo assim','decide','sec','buy')},
+  btn('Vou deixar pra lá','decide','','skip')+
+  (draft.think?`<div class="two">${btn('Pausar 24 horas','decide','sec','1')}${btn('Pausar 7 dias','decide','sec','7')}</div>`:btn('Pensar mais um pouco','think','sec'))+
+  btn('Vou comprar mesmo assim','decide','sec','buy'),
  feito:()=>{const i=S.items[0];const t={skip:['menta','Boa, amiga!',`Você deixou de gastar ${brl(i.value)}. Orgulho de você. Agora deixa ela com as economias dela. 💅`],wait:['lilas','Carrinho em pausa.','Ele fica no Histórico. Se você permitir notificações, eu te aviso quando a pausa acabar.'],buy:['rosa','Comprou, tá comprado.','Sem culpa. Escolher pensando também conta. Aproveita!']}[i.status];
   return card(t[0],'Decisão registrada',t[1],`<p>${t[2]}</p>`)+(i.status==='skip'?btn(`Anotar ${brl(i.value)} no meu sonho`,'move','cta',i.value)+'<p class="mut">Só se você guardar esse dinheiro de verdade. O app não movimenta nada.</p>':'')+btn('Ver no Histórico','go','','historico')+btn('Voltar ao Início','go','sec','inicio')},
  historico:()=>`<h1>Histórico</h1><p class="mut">O que passou pelo carrinho e o que você decidiu.</p>`+card('verde','Ficou no seu bolso',brl(kept()))+
@@ -166,8 +168,7 @@ const V={
   <p class="mut" style="margin-top:16px">Seus dados ficam salvos neste aparelho.</p>${btn(draft.wipe?'Toque de novo para apagar tudo':'Apagar meus dados','wipe','sec')}`,
  oi:()=>{const s=draft.step||1,top=`<p class="k">Passo ${s} de 3</p><div class="bar" aria-hidden="true"><i style="width:${s/3*100}%"></i></div>`,err=`<p class="err" role="alert">${msg}</p>`,back=btn('Voltar','step','sec',s-1);
   if(s===1)return top+card('verde','Oi, sumida!','Bora conversar antes de gastar?','<p>Sou sua amiga sincera e te ajudo a focar no que realmente importa.</p>')+
-   `<h2>Como funciona</h2><div class="c"><b>1. Anota</b><p class="mut">Me conta o que você quer comprar, antes de pagar.</p></div><div class="c"><b>2. Respira</b><p class="mut">Eu te falo a real e você pode pausar 24 horas ou 7 dias.</p></div><div class="c"><b>3. Decide</b><p class="mut">Comprar ou deixar pra lá é sempre escolha sua.</p></div>
-   <label for="unome">Como posso te chamar?</label><input id="unome" value="${esc(draft.uname??S.user.name)}" maxlength="30" autocomplete="given-name">${err}${btn('Continuar','next','cta')}<p class="mut" style="margin-top:12px">Ao continuar, você aceita os termos abaixo.</p><div class="two">${btn('Termos','go','sec','termos')}${btn('Privacidade','go','sec','privacidade')}</div><p class="mut" style="margin-top:16px;text-align:center;font-size:12px">Para maiores de 18 anos.</p>`;
+   `<label for="unome">Como posso te chamar?</label><input id="unome" value="${esc(draft.uname??S.user.name)}" maxlength="30" autocomplete="given-name">${err}${btn('Continuar','next','cta')}<p class="mut" style="margin-top:12px">Ao continuar, você aceita os termos abaixo.</p><div class="two">${btn('Termos','go','sec','termos')}${btn('Privacidade','go','sec','privacidade')}</div><h2>Como funciona</h2><div class="c"><p><b>1. Anota</b> o que quer comprar.</p><p><b>2. Ouve</b> a sua amiga e, se quiser, pausa.</p><p><b>3. Decide</b> você, sempre.</p></div><p class="mut" style="margin-top:16px;text-align:center;font-size:12px">Para maiores de 18 anos.</p>`;
   if(s===2){const t=draft.tone||S.tone;return top+`<h1>Que amiga você quer?</h1><p class="mut">É o jeito que eu vou falar com você. Dá pra trocar depois no Perfil.</p>${friends(t,'choose')}`+
    card('lilas','Um exemplo de como eu falo',t==='sincera'?'“Amiga, você quer isso ou só quer a sensação de comprar?”':'“Respira. Como você vai se sentir sobre isso amanhã?”')+btn('Continuar','next','cta')+back}
   return top+`<h1>Qual é o seu sonho?</h1><p class="mut">É o que realmente importa pra você. Toda vez que bater a vontade de comprar, eu te lembro dele.</p>
@@ -206,6 +207,8 @@ const A={
  start(){draft={};go('registro')},
  pick(a){const[k,v]=a.split('|');keep();draft[k]=v;render()},
  reflect(){keep();draft.value=num(draft.raw);if(!draft.name?.trim()||!draft.value||!draft.cat||!draft.mood){msg='Me conta tudo: item, valor, tipo e o que bateu.';return render()}phrase=Math.floor(Math.random()*(PRODUTOS.some(x=>x[0].test((draft.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))?2:14));go('refletir')},
+ more(){keep();draft.more=true;render()},
+ think(){draft.think=true;render()},
  swap(){phrase++;render()},
  decide(a){const status=a==='skip'||a==='buy'?a:'wait';S.items.unshift({id:Date.now(),name:draft.name.trim(),value:draft.value,cat:draft.cat,status,until:status==='wait'?Date.now()+a*DAY:0});save();if(status==='wait')avisar(S.items[0]);go('feito')},
  resolve(a){const[id,st]=a.split('|');S.items.find(i=>i.id==id).status=st;desavisar([id]);save();render()},
