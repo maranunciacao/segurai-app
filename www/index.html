@@ -97,7 +97,7 @@ const streak=()=>{let n=S.days.length;return Math.min(n,7)};
 
 const FORCA=['Primeiro passo: fechar o app da lojinha. Tchauzinho!',
  'Um dia! Começou, hein? Tô orgulhosa e um pouco chocada.',
- 'Dois dias! O carrinho já tá sentindo sua falta. Deixa ele.',
+ 'Dois dias! O carrinho tá com saudade. Deixa.',
  'Três dias! Isso já é quase uma nova personalidade.',
  'Quatro! Passou da metade. Seu eu do futuro tá batendo palma.',
  'Cinco dias! O boleto nem te reconhece mais.',
@@ -150,8 +150,8 @@ const V={
  sonhos:()=>`<h1>Sonhos</h1><p class="mut">O que realmente importa, um pouquinho por vez.</p>`+dreamCard()+
   `<h2>Registrar aporte</h2><label for="aporte">Quanto você guardou? (R$)</label><input id="aporte" inputmode="decimal" placeholder="25,00">${btn('Registrar aporte','aporte')}
   <h2>Editar sonho</h2><label for="snome">Nome</label><input id="snome" value="${esc(S.dream.name)}" maxlength="40"><label for="meta">Meta (R$)</label><input id="meta" inputmode="decimal" value="${String(S.dream.goal).replace('.',',')}">${btn('Salvar sonho','dream','sec')}<p class="err" role="alert">${msg}</p>`,
- jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa','Desafio','7 dias sem comprinha',`<p class="k">${season()}ª temporada</p><p><b>${phrases()[streak()]}</b></p><p>Marca cada dia sem compra por impulso. Não precisa ser seguido.</p><div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+
-  (streak()===7?'<div class="c menta"><b>Sete dias! Quem é ela? Poderosa, plena e com dinheiro na conta. 🏆</b></div>'+btn('Bora de novo','restart','sec'):S.days.includes(today())?'<div class="c menta">Hoje tá pago! Amanhã te espero, diva. 💅</div>':btn('Hoje eu resisti, amiga!','day')),
+ jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa',`${season()}ª temporada`,'7 dias sem comprinha',`<div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+`<p style="font-size:18px;font-weight:700;text-align:center;line-height:1.4;margin:22px 8px">${phrases()[streak()]}</p>`+
+  (streak()===7?'<div class="c menta"><b>Sete dias! Quem é ela? Poderosa, plena e com dinheiro na conta. 🏆</b></div>'+btn('Bora de novo','restart','sec'):S.days.includes(today())?'<div class="c menta">Hoje tá pago! Amanhã te espero, diva. 💅</div>':btn('Hoje eu resisti, amiga!','day')+'<p class="mut" style="text-align:center;font-size:13px;margin-top:10px">Os dias não precisam ser seguidos.</p>'),
  perfil:()=>`<h1>Perfil</h1><p class="mut">Seu cadastro e do seu jeito.</p>
   <h2>Meus dados</h2><label for="unome">Como quer ser chamada</label><input id="unome" value="${esc(S.user.name)}" maxlength="30" autocomplete="given-name"><label for="uemail">E-mail (opcional)</label><input id="uemail" type="email" value="${esc(S.user.email)}" maxlength="80" autocomplete="email">${btn('Salvar cadastro','account','sec')}<p class="err" role="status">${msg}</p>
   <h2>Minha amiga</h2>${friends(S.tone,'tone')}
