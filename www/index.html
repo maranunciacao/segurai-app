@@ -130,7 +130,7 @@ const progress=()=>{const sk=S.items.filter(i=>i.status==='skip');
  (pend?`<div class="c"><b>${brl(pend)} ainda não foram pro sonho</b><p class="mut">Guardou de verdade? Então anota. O app não movimenta dinheiro.</p>${btn('Já guardei, anotar no sonho','savepend','cta')}</div>`:'')};
 const reached=()=>S.dream.saved>=S.dream.goal;
 const celebrate=()=>!reached()?'':card('verde','Meta batida 🎉',S.tone==='sincera'?'VOCÊ CONSEGUIU, MULHER!':'Você conseguiu!',`<p>${S.tone==='sincera'?`Lembra de todas as brusinhas que não vieram? Viraram <b>${esc(S.dream.name)}</b>. Pode se achar, diva.`:`Cada pausa te trouxe até <b>${esc(S.dream.name)}</b>. Aproveita com calma, você merece.`}</p>`)+
- `<div class="c"><b>E agora, qual é o próximo sonho?</b><label for="pnome">Nome do sonho</label><input id="pnome" maxlength="40" placeholder="Ex.: uma viagem"><label for="pmeta">Quanto custa? (R$)</label><input id="pmeta" inputmode="decimal" placeholder="3000"><p class="err" role="alert">${msg}</p>${btn('Começar novo sonho','nextdream','cta')}</div>`;
+ btn('Compartilhar minha meta','card','','meta')+`<div class="c"><b>E agora, qual é o próximo sonho?</b><label for="pnome">Nome do sonho</label><input id="pnome" maxlength="40" placeholder="Ex.: uma viagem"><label for="pmeta">Quanto custa? (R$)</label><input id="pmeta" inputmode="decimal" placeholder="3000"><p class="err" role="alert">${msg}</p>${btn('Começar novo sonho','nextdream','cta')}</div>`;
 const friends=(sel,act)=>[['sincera','✦ Amiga sincerona: fala a real, com humor'],['calma','⏸ Amiga tranquilona: te ouve, sem pressa']].map(([k,t])=>`<button class="btn ${sel===k?'':'sec'}" aria-pressed="${sel===k}" data-act="${act}" data-arg="${k}">${t}</button>`).join('');
 const legal=(t,parts)=>`<h1>${t}</h1><p class="mut">Última atualização: 29/12/2026</p>${parts.map(([h,x])=>`<div class="c"><b>${h}</b><p>${x}</p></div>`).join('')}${btn('Voltar','go','',S.ready?'perfil':'oi')}`;
 const fill=t=>t.replace('{v}',brl(draft.value)).replace('{p}',brl(draft.value/12));
@@ -221,7 +221,7 @@ const shareCard=async()=>{const N=window.Capacitor?.Plugins,data=draft.img;
   msg='Aqui não dá pra abrir o compartilhamento. Segure a imagem para salvar.';render()}catch(e){}};
 const A={
  go,
- card(kind){const n=S.items.filter(i=>i.status==='skip').length,d=streak();draft={back:view,img:kind==='jornada'?drawCard(d+(d===1?' dia':' dias'),'sem comprinha por impulso. Quem é ela?'):drawCard(n===1?'1 comprinha':n+' comprinhas','que eu deixei pra lá. Agora me deixa com as minhas economias.')};view='cartao';msg='';render();scrollTo(0,0)},
+ card(kind){const n=S.items.filter(i=>i.status==='skip').length,d=streak();draft={back:view,img:kind==='meta'?drawCard('Meta batida!','Segurei o impulso e conquistei meu sonho. Quem é ela?'):kind==='jornada'?drawCard(d+(d===1?' dia':' dias'),'sem comprinha por impulso. Quem é ela?'):drawCard(n===1?'1 comprinha':n+' comprinhas','que eu deixei pra lá. Agora me deixa com as minhas economias.')};view='cartao';msg='';render();scrollTo(0,0)},
  share(){shareCard()},
  choose(a){keep();draft.tone=a;render()},
  next(){keep();if(!draft.uname?.trim()){msg='Me conta seu nome, vai?';return render()}draft.step=(draft.step||1)+1;msg='';render();scrollTo(0,0)},
