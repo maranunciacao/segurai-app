@@ -180,7 +180,7 @@ const A={
  account(){const n=$('#unome').value.trim(),m=$('#uemail').value.trim();if(!n){msg='Preciso pelo menos do seu nome.'}else if(m&&!/^\S+@\S+\.\S+$/.test(m)){msg='Esse e-mail parece incompleto.'}else{S.user={name:n,email:m};save();msg='Cadastro salvo!'}render()},
  start(){draft={};go('registro')},
  pick(a){const[k,v]=a.split('|');keep();draft[k]=v;render()},
- reflect(){keep();draft.value=num(draft.raw);if(!draft.name?.trim()||!draft.value||!draft.cat||!draft.mood){msg='Me conta tudo: item, valor, tipo e o que bateu.';return render()}phrase=Math.floor(Math.random()*2);go('refletir')},
+ reflect(){keep();draft.value=num(draft.raw);if(!draft.name?.trim()||!draft.value||!draft.cat||!draft.mood){msg='Me conta tudo: item, valor, tipo e o que bateu.';return render()}phrase=Math.floor(Math.random()*(PRODUTOS.some(x=>x[0].test((draft.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))?2:14));go('refletir')},
  swap(){phrase++;render()},
  decide(a){const status=a==='skip'||a==='buy'?a:'wait';S.items.unshift({id:Date.now(),name:draft.name.trim(),value:draft.value,cat:draft.cat,status,until:status==='wait'?Date.now()+a*DAY:0});save();if(status==='wait')avisar(S.items[0]);go('feito')},
  resolve(a){const[id,st]=a.split('|');S.items.find(i=>i.id==id).status=st;desavisar([id]);save();render()},
