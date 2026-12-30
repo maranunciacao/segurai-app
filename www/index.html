@@ -139,7 +139,7 @@ const moodChips=()=>{const all=draft.more||(draft.mood&&!TOP_MOODS.includes(draf
 const friendCard=()=>{const sin=S.tone==='sincera',d=S.dream,p=draft.value/d.goal*100;
  return card('lilas',sin?'Amiga sincerona':'Amiga tranquilona',esc(fill(question())),`<p>${sin?fill(MOOD_LINE[draft.mood][phrase%MOOD_LINE[draft.mood].length]):'Relaxa, amiga. Sem pressa e sem julgamento.'}</p><button data-act="swap" style="padding:10px 0;font-weight:700;text-decoration:underline">Me fala outra, amiga</button><p style="border-top:1px solid #45358c33;padding-top:12px;margin-top:4px">E aquele sonho, <b>${esc(d.name)}</b>? Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)};
 const V={
- cartao:()=>`<h1>Seu cartão</h1><p class="mut">Sem valores e sem o nome do seu sonho. Você escolhe onde postar.</p><img src="${draft.img}" alt="Cartão para compartilhar" style="display:block;width:70%;margin:12px auto;border-radius:18px"><p class="err" role="status">${msg}</p>${btn('Compartilhar','share','cta')}${btn('Voltar','go','sec',draft.back)}`,
+ cartao:()=>`<h1>Seu cartão</h1><p class="mut">${draft.show?'Sem valores, mas com o nome do seu sonho.':'Sem valores e sem o nome do seu sonho.'} Você escolhe onde postar.</p><img src="${draft.img}" alt="Cartão para compartilhar" style="display:block;width:52%;margin:8px auto;border-radius:18px"><p class="err" role="status">${msg}</p>${draft.kind==='meta'?`<button class="btn sec" role="switch" aria-checked="${!!draft.show}" data-act="showdream">${draft.show?'☑':'☐'} Mostrar o nome do meu sonho</button>`:''}${btn('Compartilhar','share','cta')}${btn('Voltar','go','sec',draft.back)}`,
  inicio:()=>(S.user.name?`<h2 style="margin-top:0">Oi, ${esc(S.user.name)}!</h2>`:'')+card('verde','Antes do impulso','Antes de comprar, que tal respirar?','<p>Me conta o que tá no carrinho que eu te falo a real.</p>')+
   btn('+ Anotar o que quero comprar','start','cta')+'<p class="mut" style="text-align:center;margin-top:6px">Antes de pagar, me conta. Leva menos de um minuto.</p>'+
   `<div class="c"><span class="mut">Sobrou pro que importa</span><p class="big" style="color:var(--verde)">${brl(kept())}</p></div>
@@ -214,6 +214,7 @@ const drawCard=(big,line)=>{const c=document.createElement('canvas');c.width=108
  x.fillStyle='#1d4636';x.fillRect(0,0,1080,1920);x.textAlign='center';
  put('✧ SEGURAÍ',220,56,'#fff');put(big,780,150,'#f8dbd3');put(line,1180,64,'#fff',700);put('Antes de comprar, respira.',1740,44,'#dcece0',600);
  return c.toDataURL('image/png')};
+const metaImg=show=>drawCard('Meta batida!',show?`Conquistei: ${S.dream.name}. Quem é ela?`:'Segurei o impulso e conquistei meu sonho. Quem é ela?');
 const shareCard=async()=>{const N=window.Capacitor?.Plugins,data=draft.img;
  try{if(N?.Share&&N?.Filesystem){const f=await N.Filesystem.writeFile({path:'segurai.png',data:data.split(',')[1],directory:'CACHE'});await N.Share.share({files:[f.uri]});return}
   const file=new File([await(await fetch(data)).blob()],'segurai.png',{type:'image/png'});
@@ -221,8 +222,9 @@ const shareCard=async()=>{const N=window.Capacitor?.Plugins,data=draft.img;
   msg='Aqui não dá pra abrir o compartilhamento. Segure a imagem para salvar.';render()}catch(e){}};
 const A={
  go,
- card(kind){const n=S.items.filter(i=>i.status==='skip').length,d=streak();draft={back:view,img:kind==='meta'?drawCard('Meta batida!','Segurei o impulso e conquistei meu sonho. Quem é ela?'):kind==='jornada'?drawCard(d+(d===1?' dia':' dias'),'sem comprinha por impulso. Quem é ela?'):drawCard(n===1?'1 comprinha':n+' comprinhas','que eu deixei pra lá. Agora me deixa com as minhas economias.')};view='cartao';msg='';render();scrollTo(0,0)},
+ card(kind){const n=S.items.filter(i=>i.status==='skip').length,d=streak();draft={back:view,kind,img:kind==='meta'?metaImg(false):kind==='jornada'?drawCard(d+(d===1?' dia':' dias'),'sem comprinha por impulso. Quem é ela?'):drawCard(n===1?'1 comprinha':n+' comprinhas','que eu deixei pra lá. Agora me deixa com as minhas economias.')};view='cartao';msg='';render();scrollTo(0,0)},
  share(){shareCard()},
+ showdream(){draft.show=!draft.show;draft.img=metaImg(draft.show);msg='';render()},
  choose(a){keep();draft.tone=a;render()},
  next(){keep();if(!draft.uname?.trim()){msg='Me conta seu nome, vai?';return render()}draft.step=(draft.step||1)+1;msg='';render();scrollTo(0,0)},
  step(n){keep();draft.step=+n;msg='';render();scrollTo(0,0)},
