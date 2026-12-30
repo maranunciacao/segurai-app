@@ -52,7 +52,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{s=String(s).replace(/[^\d.,]/g,'');if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');return Math.round(parseFloat(s)*100)/100||0};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const DAY=864e5;
-const fresh=()=>({items:[],dream:{name:'Meu primeiro carro',goal:15000,saved:0},tone:'sincera',days:[],user:{name:'',email:''},ready:false});
+const fresh=()=>({items:[],dream:{name:'Meu primeiro carro',goal:15000,saved:0},tone:'sincera',days:[],round:0,user:{name:'',email:''},ready:false});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view=S.ready?'inicio':'oi',draft={},phrase=0,msg='';
@@ -103,6 +103,24 @@ const FORCA=['Primeiro passo: fechar o app da lojinha. Tchauzinho!',
  'Cinco dias! O boleto nem te reconhece mais.',
  'Seis! Falta um. Não me inventa moda agora, mulher.',
  'Missão cumprida! Pode se achar, você merece.'];
+const FORCA2=['Voltou pra segunda temporada? Amo uma protagonista constante.',
+ 'Um dia! A sequência já começou melhor que muita série.',
+ 'Dois dias! Sem enrolação, igual episódio bom.',
+ 'Três dias! Os fãs (eu) estão surtando.',
+ 'Quatro! Plot twist: você gostou de não comprar.',
+ 'Cinco! Seu saldo pediu pra ser do elenco fixo.',
+ 'Seis! Último episódio chegando. Sem cena de compra, hein?',
+ 'Final de temporada impecável! Entregou tudo.'];
+const FORCA3=['Terceira temporada! Já pode cobrar cachê.',
+ 'Um dia! Pra você isso já é aquecimento.',
+ 'Dois dias! As lojas estão preocupadas.',
+ 'Três dias! Veterana fala assim: "comprar o quê?"',
+ 'Quatro! Tá farmando aura e guardando dinheiro.',
+ 'Cinco! Daqui a pouco é você que me aconselha.',
+ 'Seis! Não vai tropeçar no último degrau, diva.',
+ 'Lendária. Não tenho nem roupa pra esse momento. E não vamos comprar.'];
+const season=()=>(S.round||0)+1;
+const phrases=()=>[FORCA,FORCA2,FORCA3][(S.round||0)%3];
 const friends=(sel,act)=>[['sincera','✦ Amiga sincerona: fala a real, com humor'],['calma','⏸ Amiga tranquilona: te ouve, sem pressa']].map(([k,t])=>`<button class="btn ${sel===k?'':'sec'}" aria-pressed="${sel===k}" data-act="${act}" data-arg="${k}">${t}</button>`).join('');
 const legal=(t,parts)=>`<h1>${t}</h1><p class="mut">Última atualização: 29/12/2026</p>${parts.map(([h,x])=>`<div class="c"><b>${h}</b><p>${x}</p></div>`).join('')}${btn('Voltar','go','',S.ready?'perfil':'oi')}`;
 const fill=t=>t.replace('{v}',brl(draft.value)).replace('{p}',brl(draft.value/12));
@@ -132,7 +150,7 @@ const V={
  sonhos:()=>`<h1>Sonhos</h1><p class="mut">O que realmente importa, um pouquinho por vez.</p>`+dreamCard()+
   `<h2>Registrar aporte</h2><label for="aporte">Quanto você guardou? (R$)</label><input id="aporte" inputmode="decimal" placeholder="25,00">${btn('Registrar aporte','aporte')}
   <h2>Editar sonho</h2><label for="snome">Nome</label><input id="snome" value="${esc(S.dream.name)}" maxlength="40"><label for="meta">Meta (R$)</label><input id="meta" inputmode="decimal" value="${String(S.dream.goal).replace('.',',')}">${btn('Salvar sonho','dream','sec')}<p class="err" role="alert">${msg}</p>`,
- jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa','Desafio','7 dias sem comprinha',`<p><b>${FORCA[streak()]}</b></p><p>Marca cada dia sem compra por impulso. Não precisa ser seguido.</p><div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+
+ jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa','Desafio','7 dias sem comprinha',`<p class="k">${season()}ª temporada</p><p><b>${phrases()[streak()]}</b></p><p>Marca cada dia sem compra por impulso. Não precisa ser seguido.</p><div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+
   (streak()===7?'<div class="c menta"><b>Sete dias! Quem é ela? Poderosa, plena e com dinheiro na conta. 🏆</b></div>'+btn('Bora de novo','restart','sec'):S.days.includes(today())?'<div class="c menta">Hoje tá pago! Amanhã te espero, diva. 💅</div>':btn('Hoje eu resisti, amiga!','day')),
  perfil:()=>`<h1>Perfil</h1><p class="mut">Seu cadastro e do seu jeito.</p>
   <h2>Meus dados</h2><label for="unome">Como quer ser chamada</label><input id="unome" value="${esc(S.user.name)}" maxlength="30" autocomplete="given-name"><label for="uemail">E-mail (opcional)</label><input id="uemail" type="email" value="${esc(S.user.email)}" maxlength="80" autocomplete="email">${btn('Salvar cadastro','account','sec')}<p class="err" role="status">${msg}</p>
@@ -188,7 +206,7 @@ const A={
  aporte(){const v=num($('#aporte').value);if(!v){msg='Digite um valor maior que zero.';return render()}S.dream.saved+=v;save();msg='';render()},
  dream(){const n=$('#snome').value.trim(),g=num($('#meta').value);if(!n||!g){msg='O sonho precisa de nome e meta.';return render()}S.dream.name=n;S.dream.goal=g;save();msg='';render()},
  day(){S.days.push(today());save();render()},
- restart(){S.days=[];save();render()},
+ restart(){S.round=(S.round||0)+1;S.days=[];save();render()},
  tone(a){S.tone=a;save();render()},
  wipe(){if(!draft.wipe){draft.wipe=true;return render()}desavisar(S.items.map(i=>i.id));S=fresh();save();draft={};view='oi';msg='';render();scrollTo(0,0)},
  demo(){S.items=[['Luminária de mesa',79,'Casa','skip'],['Café e bolo',22,'Comida','skip'],['Almofada colorida',25,'Casa','skip'],['Pizza de sexta',42,'Comida','buy']].map(([name,value,cat,status],n)=>({id:n+1,name,value,cat,status,until:0}));S.dream.saved=350;save();render()}
