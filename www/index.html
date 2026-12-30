@@ -145,7 +145,7 @@ const V={
   <label for="nome">Item</label><input id="nome" value="${esc(draft.name||'')}" placeholder="Ex.: pedido de lanche" maxlength="60">
   <label for="valor">Valor em R$</label><input id="valor" inputmode="decimal" value="${esc(draft.raw||'')}" placeholder="48,00">
   <h2 style="margin:14px 0 0">É de quê?</h2>${chips(CATS,'cat')}<h2 style="margin:14px 0 0">O que bateu?</h2>${moodChips()}
-  ${btn('Voltar','go','sec','inicio')}<div style="position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:2px 0 8px"><p class="err" role="alert" style="min-height:0">${msg}</p>${btn('Fala a real, amiga','reflect','cta')}</div>`,
+  <div style="position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:2px 0 8px"><p class="err" role="alert" style="min-height:0">${msg}</p>${btn('Fala a real, amiga','reflect','cta')}</div>${btn('Voltar','go','sec','inicio')}`,
  refletir:()=>`<p class="k">02 / 02 · Sem pressa</p><h1>Precisa mesmo disso, amiga?</h1>
   <div class="c row"><b>${esc(draft.name)}</b><b>${brl(draft.value)}</b></div>`+
   friendCard()+
