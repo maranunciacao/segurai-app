@@ -213,8 +213,8 @@ const drawCard=(big,line)=>{const c=document.createElement('canvas');c.width=108
  const put=(t,y,size,color,weight=800)=>{x.fillStyle=color;x.font=`${weight} ${size}px system-ui,sans-serif`;let l='';for(const w of t.split(' ')){if(l&&x.measureText(l+' '+w).width>900){x.fillText(l,540,y);y+=size*1.2;l=w}else l=l?l+' '+w:w}x.fillText(l,540,y);return y+size*1.2};
  x.fillStyle='#1d4636';x.fillRect(0,0,1080,1920);x.textAlign='center';
  put(big,720,140,'#f8dbd3');put(line,1120,64,'#fff',700);
- put('✧ SEGURAÍ app',1460,52,'#fff');
- put('a amiga que te segura antes do pix',1540,36,'#a9c4b3',500);
+ put('✧ SEGURAÍ app',1470,34,'#a9c4b3',600);
+ put('a amiga que te segura antes do pix',1522,28,'#a9c4b3',500);
  return c.toDataURL('image/png')};
 const metaImg=show=>drawCard('Realizei meu sonho!',show?`${S.dream.name}: segurei as comprinhas e consegui.`:'Segurei as comprinhas e juntei pra ele. Quem é ela?');
 const shareCard=async()=>{const N=window.Capacitor?.Plugins,data=draft.img;
