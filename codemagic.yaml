@@ -12,6 +12,21 @@ workflows:
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
 
+  android-loja:
+    name: Android (Google Play .aab)
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      java: 21
+      android_signing:
+        - segurai_upload   # Reference name da chave no Codemagic
+    scripts:
+      - npm ci
+      - npx cap sync android
+      - cd android && chmod +x gradlew && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+
   iphone-testflight:
     name: iPhone (TestFlight)
     instance_type: mac_mini_m2
