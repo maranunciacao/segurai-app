@@ -92,7 +92,7 @@ const btn=(t,act,cls='',arg='')=>`<button class="btn ${cls}" data-act="${act}" d
 const chips=(list,key)=>`<div class="chips">${list.map(c=>`<button class="chip" aria-pressed="${draft[key]===c}" data-act="pick" data-arg="${key}|${c}">${c}</button>`).join('')}</div>`;
 const pct=()=>Math.min(100,S.dream.saved/S.dream.goal*100||0);
 const dreamCard=()=>card('lilas',reached()?'Meta batida 🎉':'Meu sonho da vez',esc(S.dream.name),`<div class="bar" role="img" aria-label="${pct().toFixed(1)}% do sonho"><i style="width:${pct()}%"></i></div><div class="row"><b>${brl(S.dream.saved)}</b><span>de ${brl(S.dream.goal)}</span></div>`);
-const itemRow=i=>{const left=Math.ceil((i.until-Date.now())/DAY);return `<div class="c"><div class="row"><div><b>${esc(i.name)}</b><br><span class="mut">${i.cat} · ${{skip:'Não comprei',buy:'Comprado',wait:left>0?'Em pausa, faltam '+left+' dia(s)':'Pausa acabou!'}[i.status]}</span></div><b>${brl(i.value)}</b></div>${i.status==='wait'?`<div class="two">${btn('Desisti 🎉','resolve','',i.id+'|skip')}${btn('Comprei','resolve','sec',i.id+'|buy')}</div>`:''}</div>`};
+const itemRow=i=>{const left=Math.ceil((i.until-Date.now())/DAY);return `<div class="c"><div class="row"><div><b>${esc(i.name)}</b><br><span class="mut">${i.cat} · ${{skip:'Não comprei',buy:'Comprado',wait:left>0?'Em pausa, '+(left===1?'falta 1 dia':'faltam '+left+' dias'):'Pausa acabou!'}[i.status]}</span></div><b>${brl(i.value)}</b></div>${/^https?:\/\//.test(i.link||'')?`<a href="${esc(i.link)}" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:inherit">Ver produto</a>`:''}${i.status==='wait'?`<div class="two">${btn('Desisti 🎉','resolve','',i.id+'|skip')}${btn('Comprei','resolve','sec',i.id+'|buy')}</div>`:''}</div>`};
 const streak=()=>{let n=S.days.length;return Math.min(n,7)};
 
 const FORCA=['Primeiro passo: fechar o app da lojinha. Tchauzinho!',
@@ -125,7 +125,7 @@ const progress=()=>{const sk=S.items.filter(i=>i.status==='skip');
  if(!sk.length)return '<h2>Seu progresso</h2><div class="c">Quando você deixar uma compra pra lá, eu mostro aqui o quanto isso te aproxima do sonho.</div>';
  const total=kept(),pend=sk.filter(i=>!i.moved).reduce((t,i)=>t+i.value,0),p=total/S.dream.goal*100,now=Date.now();
  const weeks=[3,2,1,0].map(w=>sk.filter(i=>Math.max(0,Math.floor((now-i.id)/(7*DAY)))===w).reduce((t,i)=>t+i.value,0)),max=Math.max(...weeks,1);
- return `<h2>Seu progresso</h2><div class="c menta"><p class="k">Sobrou pro que importa</p><p class="big">${brl(total)}</p><p>${sk.length===1?'1 compra':sk.length+' compras'} que ficaram pra lá. Isso vale <b>${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b> do seu sonho.</p></div>
+ return `<h2>Seu progresso</h2><div class="c menta"><p class="k">Sobrou pro que importa</p><p class="big">${brl(total)}</p><p>${sk.length===1?'1 compra':sk.length+' compras'} que ficaram pra lá. Isso vale <b>${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b> do seu sonho.</p>${btn('Compartilhar conquista','card','sec','compras')}</div>
  <div class="c"><b>Últimas 4 semanas</b><div role="img" aria-label="Valor segurado por semana, da mais antiga à atual: ${weeks.map(brl).join(', ')}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;margin-top:12px;text-align:center;font-size:11px">${weeks.map((v,i)=>`<div><span>${v?brl(v):'·'}</span><div style="height:${v?Math.max(6,v/max*80):3}px;background:#1d4636;border-radius:6px;margin:4px 0"></div><span class="mut">${['há 3 sem','há 2 sem','passada','esta'][i]}</span></div>`).join('')}</div></div>`+
  (pend?`<div class="c"><b>${brl(pend)} ainda não foram pro sonho</b><p class="mut">Guardou de verdade? Então anota. O app não movimenta dinheiro.</p>${btn('Já guardei, anotar no sonho','savepend','cta')}</div>`:'')};
 const reached=()=>S.dream.saved>=S.dream.goal;
@@ -139,6 +139,7 @@ const moodChips=()=>{const all=draft.more||(draft.mood&&!TOP_MOODS.includes(draf
 const friendCard=()=>{const sin=S.tone==='sincera',d=S.dream,p=draft.value/d.goal*100;
  return card('lilas',sin?'Amiga sincerona':'Amiga tranquilona',esc(fill(question())),`<p>${sin?fill(MOOD_LINE[draft.mood][phrase%MOOD_LINE[draft.mood].length]):'Relaxa, amiga. Sem pressa e sem julgamento.'}</p><button data-act="swap" style="padding:10px 0;font-weight:700;text-decoration:underline">Me fala outra, amiga</button><p style="border-top:1px solid #45358c33;padding-top:12px;margin-top:4px">E aquele sonho, <b>${esc(d.name)}</b>? Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)};
 const V={
+ cartao:()=>`<h1>Seu cartão</h1><p class="mut">Sem valores e sem o nome do seu sonho. Você escolhe onde postar.</p><img src="${draft.img}" alt="Cartão para compartilhar" style="display:block;width:70%;margin:12px auto;border-radius:18px"><p class="err" role="status">${msg}</p>${btn('Compartilhar','share','cta')}${btn('Voltar','go','sec',draft.back)}`,
  inicio:()=>(S.user.name?`<h2 style="margin-top:0">Oi, ${esc(S.user.name)}!</h2>`:'')+card('verde','Antes do impulso','Antes de comprar, que tal respirar?','<p>Me conta o que tá no carrinho que eu te falo a real.</p>')+
   btn('+ Anotar o que quero comprar','start','cta')+'<p class="mut" style="text-align:center;margin-top:6px">Antes de pagar, me conta. Leva menos de um minuto.</p>'+
   `<div class="c"><span class="mut">Sobrou pro que importa</span><p class="big" style="color:var(--verde)">${brl(kept())}</p></div>
@@ -156,13 +157,13 @@ const V={
   (draft.think?`<div class="two">${btn('Pausar 24 horas','decide','sec','1')}${btn('Pausar 7 dias','decide','sec','7')}</div>`:btn('Pensar mais um pouco','think','sec'))+
   btn('Vou comprar mesmo assim','decide','sec','buy'),
  feito:()=>{const i=S.items[0];const t={skip:['menta','Boa, amiga!',`Você deixou de gastar ${brl(i.value)}. Orgulho de você. Agora deixa ela com as economias dela. 💅`],wait:['lilas','Carrinho em pausa.','Ele fica no Histórico. Se você permitir notificações, eu te aviso quando a pausa acabar.'],buy:['rosa','Comprou, tá comprado.','Sem culpa. Escolher pensando também conta. Aproveita!']}[i.status];
-  return card(t[0],'Decisão registrada',t[1],`<p>${t[2]}</p>`)+(i.status==='skip'?btn(`Anotar ${brl(i.value)} no meu sonho`,'move','cta',i.value)+'<p class="mut">Só se você guardar esse dinheiro de verdade. O app não movimenta nada.</p>':'')+btn('Ver no Histórico','go','','historico')+btn('Voltar ao Início','go','sec','inicio')},
+  return card(t[0],'Decisão registrada',t[1],`<p>${t[2]}</p>`)+(i.status==='skip'?btn(`Anotar ${brl(i.value)} no meu sonho`,'move','cta',i.value)+'<p class="mut">Só se você guardar esse dinheiro de verdade. O app não movimenta nada.</p>':'')+(i.status==='skip'?btn('Compartilhar conquista','card','sec','compras'):'')+btn('Ver no Histórico','go','','historico')+btn('Voltar ao Início','go','sec','inicio')},
  historico:()=>`<h1>Histórico</h1><p class="mut">O que passou pelo carrinho e o que você decidiu.</p>`+card('verde','Sobrou pro que importa',brl(kept()))+
   (S.items.length?S.items.map(itemRow).join(''):'<div class="c">Nada por aqui ainda. Na próxima vontade, me chama.</div>'),
  sonhos:()=>`<h1>Sonhos</h1><p class="mut">O que realmente importa, um pouquinho por vez.</p>`+celebrate()+dreamCard()+progress()+
   `<h2>Registrar aporte</h2><label for="aporte">Quanto você guardou? (R$)</label><input id="aporte" inputmode="decimal" placeholder="25,00">${btn('Registrar aporte','aporte')}
   <h2>Editar sonho</h2><label for="snome">Nome</label><input id="snome" value="${esc(S.dream.name)}" maxlength="40"><label for="meta">Meta (R$)</label><input id="meta" inputmode="decimal" value="${String(S.dream.goal).replace('.',',')}">${btn('Salvar sonho','dream','sec')}<p class="err" role="alert">${msg}</p>`,
- jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa',`${season()}ª temporada`,'7 dias sem comprinha',`<div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+`<p style="font-size:18px;font-weight:700;text-align:center;line-height:1.4;margin:22px 8px">${phrases()[streak()]}</p>`+
+ jornadas:()=>`<h1>Jornadas</h1><p class="mut">Bora, amiga. Um dia de cada vez, sem drama.</p>`+card('rosa',`${season()}ª temporada`,'7 dias sem comprinha',`<div class="days">${[1,2,3,4,5,6,7].map(n=>`<span class="${n<=streak()?'on':''}">${n}</span>`).join('')}</div>`)+`<p style="font-size:18px;font-weight:700;text-align:center;line-height:1.4;margin:22px 8px">${phrases()[streak()]}</p>`+(streak()?btn('Compartilhar minha jornada','card','sec','jornada'):'')+
   (streak()===7?'<div class="c menta"><b>Sete dias! Quem é ela? Poderosa, plena e com dinheiro na conta. 🏆</b></div>'+btn('Bora de novo','restart','sec'):S.days.includes(today())?'<div class="c menta">Hoje tá pago! Amanhã te espero, diva. 💅</div>':btn('Hoje eu resisti, amiga!','day')+'<p class="mut" style="text-align:center;font-size:13px;margin-top:10px">Os dias não precisam ser seguidos.</p>'),
  perfil:()=>`<h1>Perfil</h1><p class="mut">Seu cadastro e do seu jeito.</p>
   <h2>Meus dados</h2><label for="unome">Como quer ser chamada</label><input id="unome" value="${esc(S.user.name)}" maxlength="30" autocomplete="given-name"><label for="uemail">E-mail (opcional)</label><input id="uemail" type="email" value="${esc(S.user.email)}" maxlength="80" autocomplete="email">${btn('Salvar cadastro','account','sec')}<p class="err" role="status">${msg}</p>
@@ -180,7 +181,7 @@ const V={
    <label for="meta">Quanto ele custa, mais ou menos? (R$)</label><input id="meta" inputmode="decimal" value="${esc(draft.meta||'')}" placeholder="15000">
    <label for="ja">Já guardou alguma coisa? (opcional)</label><input id="ja" inputmode="decimal" value="${esc(draft.ja||'')}" placeholder="0">
    <p class="mut" style="margin-top:8px">Pode ser um chute. O app não guarda dinheiro, só acompanha o que você anotar.</p>${err}${btn('Bora começar','begin','cta')}${btn('Decidir depois','skip','sec')}${back}`},
- privacidade:()=>legal('Política de Privacidade',[['Quem é responsável','Marcela Anunciacao de Souza, desenvolvedora independente, contato.movaapp@gmail.com.'],['O que o app guarda','Nome, e-mail (opcional), compras anotadas (item, categoria, valor, motivo), sonho, desafio e a amiga escolhida. Não escreva nesses campos dados sensíveis, como informações de saúde.'],['Para que serve','Só para fazer o app funcionar: mostrar seu histórico, seu sonho, sua jornada e as frases da amiga, a seu pedido.'],['Onde fica','Somente no seu aparelho. O app não envia esses dados para nós nem para terceiros, não tem anúncios nem rastreamento. O backup do celular (Apple ou Google), se ativado, pode incluí-los, conforme as regras dessas empresas.'],['Se você nos escrever','Ao mandar um e-mail, usamos seu endereço e sua mensagem só para responder. Eles passam pelo serviço de e-mail (Google) e são apagados quando deixam de ser necessários, salvo obrigação legal.'],['Notificações','Só com a sua permissão, agendadas no próprio aparelho. Dá para desativar nos ajustes do celular.'],['Por quanto tempo','Os dados do app ficam até você apagar em "Apagar meus dados" ou desinstalar o app.'],['Seus direitos (LGPD)','Você pode ver seu histórico, editar o cadastro e apagar tudo no próprio app. Para pedir acesso, correção, exclusão ou tirar dúvidas, escreva para o contato acima. Você também pode reclamar à ANPD.'],['Idade','O Seguraí é destinado a maiores de 18 anos. Se você tem menos de 18, não use o app.'],['Mudanças','Se esta política mudar, atualizamos o texto e a data. Mudanças importantes serão avisadas no app.']]),
+ privacidade:()=>legal('Política de Privacidade',[['Quem é responsável','Marcela Anunciacao de Souza, desenvolvedora independente, contato.movaapp@gmail.com.'],['O que o app guarda','Nome, e-mail (opcional), compras anotadas (item, categoria, valor, motivo), sonho, desafio e a amiga escolhida. Não escreva nesses campos dados sensíveis, como informações de saúde.'],['Para que serve','Só para fazer o app funcionar: mostrar seu histórico, seu sonho, sua jornada e as frases da amiga, a seu pedido.'],['Onde fica','Somente no seu aparelho. O app não envia esses dados para nós nem para terceiros, não tem anúncios nem rastreamento. O backup do celular (Apple ou Google), se ativado, pode incluí-los, conforme as regras dessas empresas.'],['Se você nos escrever','Ao mandar um e-mail, usamos seu endereço e sua mensagem só para responder. Eles passam pelo serviço de e-mail (Google) e são apagados quando deixam de ser necessários, salvo obrigação legal.'],['Compartilhar','Só quando você toca. Links que você envia para o app ficam no seu aparelho. O cartão que você posta segue as regras do app escolhido.'],['Notificações','Só com a sua permissão, agendadas no próprio aparelho. Dá para desativar nos ajustes do celular.'],['Por quanto tempo','Os dados do app ficam até você apagar em "Apagar meus dados" ou desinstalar o app.'],['Seus direitos (LGPD)','Você pode ver seu histórico, editar o cadastro e apagar tudo no próprio app. Para pedir acesso, correção, exclusão ou tirar dúvidas, escreva para o contato acima. Você também pode reclamar à ANPD.'],['Idade','O Seguraí é destinado a maiores de 18 anos. Se você tem menos de 18, não use o app.'],['Mudanças','Se esta política mudar, atualizamos o texto e a data. Mudanças importantes serão avisadas no app.']]),
  termos:()=>legal('Termos de uso',[['O que é o Seguraí','Um apoio para pensar antes de comprar. Não é consultoria financeira, psicológica nem jurídica.'],['Quem pode usar','O Seguraí é destinado a maiores de 18 anos. Se você tem menos de 18, não use o app.'],['Você decide','As frases são sugestões prontas. A decisão de comprar ou não é sempre sua.'],['Dinheiro','O app não movimenta, guarda ou investe dinheiro. Os valores são anotações suas e os cálculos podem não refletir sua situação real.'],['Seus dados','Ficam no seu aparelho. Se apagar o app ou trocar de celular, eles podem ser perdidos.'],['Funcionamento','Cuidamos do app, mas ele pode ter falhas e notificações podem atrasar ou não chegar. Nada aqui limita os direitos que o Código de Defesa do Consumidor garante a você.'],['Mudanças','Estes termos podem ser atualizados, com a nova data indicada aqui.'],['Lei aplicável','Lei brasileira. Você pode resolver questões no foro de onde mora.'],['Contato','Marcela Anunciacao de Souza, desenvolvedora independente, contato.movaapp@gmail.com.']])};
 
 function render(){
@@ -199,8 +200,29 @@ async function avisar(item){
 }
 const desavisar=ids=>{if(LN&&ids.length)LN.cancel({notifications:ids.map(id=>({id:nid(+id)}))}).catch(()=>{})};
 LN?.addListener('localNotificationActionPerformed',()=>{if(S.ready)go('historico')});
+const fromShare=t=>{const link=(t.match(/https?:\/\/\S+/)||[])[0]||'',price=(t.match(/R\$\s?(\d[\d.]*(,\d\d)?)/)||[])[1]||'';
+ let name=t.replace(/https?:\/\/\S+/g,' ').replace(/R\$\s?[\d.,]+/g,' ').replace(/\s+/g,' ').trim().replace(/ (por|de|:|-)$/i,'');
+ if(!name&&link){try{const part=new URL(link).pathname.split('/').filter(x=>/[a-z]{3,}-[a-z0-9]/i.test(x)).sort((a,b)=>b.length-a.length)[0];if(part)name=decodeURIComponent(part).replace(/\.\w{2,5}$/,'').replace(/-/g,' ')}catch(e){}}
+ return{name:name.slice(0,60),raw:price,link}};
+const openLink=u=>{if(!S.ready||!String(u).startsWith('segurai://novo'))return;let t='';try{t=new URL(u).searchParams.get('texto')||''}catch(e){}
+ draft=t?fromShare(t):{};view='registro';msg='';render();scrollTo(0,0)};
+const APP=window.Capacitor?.Plugins?.App;
+APP?.addListener('appUrlOpen',e=>openLink(e.url));
+APP?.addListener('backButton',()=>{if(S.ready&&view!=='inicio')go('inicio');else APP.exitApp()});
+const drawCard=(big,line)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const put=(t,y,size,color,weight=800)=>{x.fillStyle=color;x.font=`${weight} ${size}px system-ui,sans-serif`;let l='';for(const w of t.split(' ')){if(l&&x.measureText(l+' '+w).width>900){x.fillText(l,540,y);y+=size*1.2;l=w}else l=l?l+' '+w:w}x.fillText(l,540,y);return y+size*1.2};
+ x.fillStyle='#1d4636';x.fillRect(0,0,1080,1920);x.textAlign='center';
+ put('✧ SEGURAÍ',220,56,'#fff');put(big,780,150,'#f8dbd3');put(line,1180,64,'#fff',700);put('Antes de comprar, respira.',1740,44,'#dcece0',600);
+ return c.toDataURL('image/png')};
+const shareCard=async()=>{const N=window.Capacitor?.Plugins,data=draft.img;
+ try{if(N?.Share&&N?.Filesystem){const f=await N.Filesystem.writeFile({path:'segurai.png',data:data.split(',')[1],directory:'CACHE'});await N.Share.share({files:[f.uri]});return}
+  const file=new File([await(await fetch(data)).blob()],'segurai.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
+  msg='Aqui não dá pra abrir o compartilhamento. Segure a imagem para salvar.';render()}catch(e){}};
 const A={
  go,
+ card(kind){const n=S.items.filter(i=>i.status==='skip').length,d=streak();draft={back:view,img:kind==='jornada'?drawCard(d+(d===1?' dia':' dias'),'sem comprinha por impulso. Quem é ela?'):drawCard(n===1?'1 comprinha':n+' comprinhas','que eu deixei pra lá. Agora me deixa com as minhas economias.')};view='cartao';msg='';render();scrollTo(0,0)},
+ share(){shareCard()},
  choose(a){keep();draft.tone=a;render()},
  next(){keep();if(!draft.uname?.trim()){msg='Me conta seu nome, vai?';return render()}draft.step=(draft.step||1)+1;msg='';render();scrollTo(0,0)},
  step(n){keep();draft.step=+n;msg='';render();scrollTo(0,0)},
@@ -213,7 +235,7 @@ const A={
  more(){keep();draft.more=true;render()},
  think(){draft.think=true;render()},
  swap(){phrase++;render()},
- decide(a){const status=a==='skip'||a==='buy'?a:'wait';S.items.unshift({id:Date.now(),name:draft.name.trim(),value:draft.value,cat:draft.cat,status,until:status==='wait'?Date.now()+a*DAY:0});save();if(status==='wait')avisar(S.items[0]);go('feito')},
+ decide(a){const status=a==='skip'||a==='buy'?a:'wait';S.items.unshift({id:Date.now(),name:draft.name.trim(),value:draft.value,cat:draft.cat,status,link:draft.link||'',until:status==='wait'?Date.now()+a*DAY:0});save();if(status==='wait')avisar(S.items[0]);go('feito')},
  resolve(a){const[id,st]=a.split('|');S.items.find(i=>i.id==id).status=st;desavisar([id]);save();render()},
  move(a){if(S.items[0])S.items[0].moved=true;S.dream.saved+=+a;save();go('sonhos')},
  savepend(){for(const i of S.items)if(i.status==='skip'&&!i.moved){S.dream.saved+=i.value;i.moved=true}save();render();if(reached())scrollTo(0,0)},
@@ -226,6 +248,7 @@ const A={
  wipe(){if(!draft.wipe){draft.wipe=true;return render()}desavisar(S.items.map(i=>i.id));S=fresh();save();draft={};view='oi';msg='';render();scrollTo(0,0)},
  demo(){S.items=[['Luminária de mesa',79,'Casa','skip'],['Café e bolo',22,'Comida','skip'],['Almofada colorida',25,'Casa','skip'],['Pizza de sexta',42,'Comida','buy']].map(([name,value,cat,status],n)=>({id:n+1,name,value,cat,status,until:0}));S.dream.saved=350;save();render()}
 };
+APP?.getLaunchUrl().then(r=>r&&openLink(r.url)).catch(()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b.dataset.arg)});
 render();
 </script>

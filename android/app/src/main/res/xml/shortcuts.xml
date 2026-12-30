@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="novo"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_novo"
+        android:shortcutLongLabel="@string/shortcut_novo_longo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="segurai://novo"
+            android:targetPackage="br.com.grupomova.segurai"
+            android:targetClass="br.com.grupomova.segurai.MainActivity" />
+    </shortcut>
+</shortcuts>
