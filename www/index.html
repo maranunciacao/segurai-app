@@ -122,7 +122,7 @@ const V={
  refletir:()=>{const d=S.dream,p=draft.value/d.goal*100;return `<p class="k">02 / 02 · Sem pressa</p><h1>Precisa mesmo disso, amiga?</h1>
   <div class="c row"><b>${esc(draft.name)}</b><b>${brl(draft.value)}</b></div>`+
   friendCard()+
-  card('rosa','E aquele sonho?',`${esc(d.name)}?`,`<p>Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)+
+  card('rosa','E aquele sonho?',esc(d.name),`<p>Essa compra é ${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}% dele.</p>`)+
   btn('Me fala outra, amiga','swap','sec')+btn('Vou deixar pra lá','decide','','skip')+
   `<h2>Ainda em dúvida? Deixa de molho</h2><div class="two">${btn('24 horas','decide','sec','1')}${btn('7 dias','decide','sec','7')}</div>`+btn('Vou comprar mesmo assim','decide','sec','buy')},
  feito:()=>{const i=S.items[0];const t={skip:['menta','Boa, amiga!',`Você deixou de gastar ${brl(i.value)}. Orgulho de você.`],wait:['lilas','Carrinho em pausa.','Ele fica no Histórico. Se você permitir notificações, eu te aviso quando a pausa acabar.'],buy:['rosa','Comprou, tá comprado.','Sem culpa. Escolher pensando também conta. Aproveita!']}[i.status];
