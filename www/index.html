@@ -95,7 +95,10 @@ const PRODUTOS=[
  [/celular|iphone/,['O atual quebrou ou só ficou velho na sua cabeça?','Câmera nova, mesmas selfies. Vale o preço?']],
  [/fone/,['Fone novo? E os três que moram na bolsa?','O antigo morreu ou só tá enrolado?']],
  [/lanche|pizza|hamburg|ifood|delivery|acai|sushi/,['Já abriu a geladeira? Abre de novo, agora com carinho.','Somando a taxa de entrega, isso virou jantar de gala.']]];
-const question=()=>{const nome=(draft.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const prod=PRODUTOS.find(x=>x[0].test(nome));const l=S.tone!=='sincera'?CALMA:prod?[...prod[1],...SINCERA.Outro]:SINCERA[draft.cat];return l[phrase%l.length]};
+const produto=()=>{const nome=(draft.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return PRODUTOS.find(x=>x[0].test(nome))};
+// uma frase por vez: as do motivo (O que bateu?) entram no rodízio, uma a cada três da categoria
+const falas=()=>{const prod=produto();const l=S.tone!=='sincera'?CALMA:prod?[...prod[1],...SINCERA.Outro]:SINCERA[draft.cat];if(S.tone!=='sincera')return l;const m=[...MOOD_LINE[draft.mood]],out=[];l.forEach((x,i)=>{out.push(x);if(i%3===2&&m.length)out.push(m.shift())});return[...out,...m]};
+const question=()=>{const l=falas();return l[phrase%l.length]};
 
 const kept=()=>S.items.filter(i=>i.status==='skip').reduce((t,i)=>t+i.value,0);
 const waiting=()=>S.items.filter(i=>i.status==='wait');
@@ -159,9 +162,9 @@ const REACAO={pouco:['{v}? Parece pouquinho, né?','Só {v}? De pouquinho em pou
  muito:['{v}?! Deixa eu sentar.','{v}? Repete devagar pra mim.','Eita, {v}! Vem cá, vamos conversar.'],
  calma:['{v}, certo? Vamos pensar juntas.','{v}. Obrigada por me contar.','Anotei: {v}. Agora respira.']};
 // a amiga cita o valor uma vez: se a frase ou o motivo já trazem {v}, não repete
-const reacao=falas=>{if(falas.includes('{v}'))return '';const v=draft.value,l=REACAO[S.tone!=='sincera'?'calma':v<50?'pouco':v<500?'medio':'muito'];return `<small class="val">${fill(l[phrase%l.length])}</small>`};
-const friendCard=()=>{const q=question(),sub=S.tone==='sincera'?MOOD_LINE[draft.mood][phrase%MOOD_LINE[draft.mood].length]:'Sem pressa e sem julgamento.',d=S.dream,p=draft.value/d.goal*100;
- return `<div class="eu">${esc(draft.name)}<b>${brl(draft.value)}</b></div>`+fala(reacao(q+sub)+esc(fill(q)),fill(sub))+`<div style="text-align:right"><button class="chip" style="border:2px solid var(--roxo);color:var(--roxo);font-weight:700;min-height:44px;margin-top:10px" data-act="swap">↻ Me fala outra, amiga</button></div><div class="c lilas" style="border:0"><b>${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b> do seu sonho: <b>${esc(d.name)}</b><div class="bar" style="margin-bottom:0" aria-hidden="true"><i style="width:${Math.min(100,Math.max(1,p))}%"></i></div></div>`};
+const reacao=q=>{if(q.includes('{v}'))return '';const v=draft.value,l=REACAO[S.tone!=='sincera'?'calma':v<50?'pouco':v<500?'medio':'muito'];return `<small class="val">${fill(l[phrase%l.length])}</small>`};
+const friendCard=()=>{const q=question(),d=S.dream,p=draft.value/d.goal*100;
+ return `<div class="eu">${esc(draft.name)}<b>${brl(draft.value)}</b></div>`+fala(reacao(q)+esc(fill(q)))+`<div style="text-align:right"><button class="chip" style="border:2px solid var(--roxo);color:var(--roxo);font-weight:700;min-height:44px;margin-top:10px" data-act="swap">↻ Me fala outra, amiga</button></div><div class="c lilas" style="border:0"><b>${p<0.1?'menos de 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b> do seu sonho: <b>${esc(d.name)}</b><div class="bar" style="margin-bottom:0" aria-hidden="true"><i style="width:${Math.min(100,Math.max(1,p))}%"></i></div></div>`};
 const V={
  cartao:()=>`<h1>Seu cartão</h1><p class="mut">${draft.show?'Sem valores, mas com o nome do seu sonho.':'Sem valores e sem o nome do seu sonho.'} Você escolhe onde postar.</p><img src="${draft.img}" alt="Cartão para compartilhar" style="display:block;width:52%;margin:8px auto;border-radius:18px"><p class="err" role="status">${msg}</p>${draft.kind==='meta'?`<button class="btn sec" role="switch" aria-checked="${!!draft.show}" data-act="showdream">${draft.show?'☑':'☐'} Mostrar o nome do meu sonho</button>`:''}${btn('Compartilhar','share','cta')}${btn('Voltar','go','sec',draft.back)}`,
  inicio:()=>{const n=S.items.filter(i=>i.status==='skip').length,w=waiting().length;return fala(`Oi${S.user.name?', '+esc(S.user.name):''}! O que tá no carrinho?`,'',S.tone,'g')+btn('Quero comprar uma coisa','start','cta')+dreamCard()+
@@ -257,7 +260,7 @@ const A={
  account(){const n=$('#unome').value.trim(),m=$('#uemail').value.trim();if(!n){msg='Preciso pelo menos do seu nome.'}else if(m&&!/^\S+@\S+\.\S+$/.test(m)){msg='Esse e-mail parece incompleto.'}else{S.user={name:n,email:m};save();msg='Cadastro salvo!'}render()},
  start(){draft={};go('registro')},
  pick(a){const[k,v]=a.split('|');keep();draft[k]=v;render()},
- reflect(){keep();draft.value=num(draft.raw);if(!draft.name?.trim()||!draft.value||!draft.cat||!draft.mood){msg='Me conta tudo: item, valor, tipo e o que bateu.';return render()}phrase=Math.floor(Math.random()*(PRODUTOS.some(x=>x[0].test((draft.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))?2:14));go('refletir')},
+ reflect(){keep();draft.value=num(draft.raw);if(!draft.name?.trim()||!draft.value||!draft.cat||!draft.mood){msg='Me conta tudo: item, valor, tipo e o que bateu.';return render()}phrase=Math.floor(Math.random()*(S.tone==='sincera'&&produto()?2:falas().length));go('refletir')},
  more(){keep();draft.more=true;render()},
  think(){draft.think=true;render()},
  swap(){phrase++;render()},
